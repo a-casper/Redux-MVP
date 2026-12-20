@@ -33,7 +33,9 @@ module.exports = {
           {
             loader: 'css-loader',
             options: {
-              modules: true,
+              modules: {
+                namedExport: false,
+              },
               importLoaders: 1,
               // sourceMap: true
               // localIdentName: '[local]--[hash:base64:4]'
@@ -44,6 +46,6 @@ module.exports = {
     ],
   },
   resolve: {
-    extensions: ['*', '.js', '.jsx'],
+    extensions: ['.js', '.jsx'],
   },
 };
