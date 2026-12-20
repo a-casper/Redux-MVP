@@ -1,42 +1,40 @@
 "use strict";
 
 const express = require('express');
-
 const path = require('path');
-
 const db = require('./db/querys');
-
 const bcrypt = require('bcrypt');
+const compression = require('compression');
 
-const compression = require('compression'); //constants
-
-
+//constants
 const saltRounds = 12;
 const PORT = process.env.PORT || 5000;
-const app = express(); //middleware
+const app = express();
 
+//middleware
 app.use(compression());
 app.use(express.urlencoded({
   extended: true
 }));
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'dist'))); //routes
-//login/signup authentication
+app.use(express.static(path.join(__dirname, 'dist')));
 
+//routes
+
+//login/signup authentication
 app.post('/login', async (req, res) => {
   try {
     //query the db to get the user login information
-    let userInfo = await db.getUser(req.body.username); //the selected user will be stored in rows[0]
-
-    let user = userInfo.rows[0]; //if user is undefined, no user exists, send error
-
+    let userInfo = await db.getUser(req.body.username);
+    //the selected user will be stored in rows[0]
+    let user = userInfo.rows[0];
+    //if user is undefined, no user exists, send error
     if (user === undefined) {
       res.status(404).send('Username does not exist');
-    } //if user exists, compare the provided password with the hashed storage
-
-
-    let match = await bcrypt.compare(req.body.password, user.password); //if the data matches, fetch the actual runner data and send it back to the client
-
+    }
+    //if user exists, compare the provided password with the hashed storage
+    let match = await bcrypt.compare(req.body.password, user.password);
+    //if the data matches, fetch the actual runner data and send it back to the client
     if (match) {
       let runnerInfo = await db.getRunner(user.id);
       res.status(202).send(runnerInfo);
@@ -71,8 +69,9 @@ app.post('/goal', async (req, res) => {
     console.log("Error setting goal", err);
     res.sendStatus(500);
   }
-}); //run CRD routes
+});
 
+//run CRD routes
 app.post('/run', async (req, res) => {
   try {
     let runs = await db.createRun(req.body);
@@ -90,7 +89,9 @@ app.delete('/run*', async (req, res) => {
     console.log('Error deleting Run', err);
     res.sendStatus(500);
   }
-}); //team CR routes
+});
+
+//team CR routes
 // app.get('/teams', async (req, res) => {
 //   try {
 //     let teamData = await db.getTeams();
@@ -119,8 +120,9 @@ app.post('/teams', async (req, res) => {
     console.log('Error creating Team', err);
     res.sendStatus(500);
   }
-}); //listen
+});
 
+//listen
 app.listen(PORT, () => {
   console.log(`Express is listening on port ${PORT}`);
 });
